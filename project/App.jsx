@@ -1,0 +1,122 @@
+// ────────────────────────────────────────────────
+//  App — shell con navegación y estado global
+// ────────────────────────────────────────────────
+const M2 = window.CC_MARKOV;
+
+const TABS = [
+  { id: "inicio",      label: "Inicio" },
+  { id: "modelo",      label: "Modelo" },
+  { id: "recorridos",  label: "Recorridos" },
+  { id: "matrices",    label: "Matrices" },
+  { id: "simulacion",  label: "Simulación" },
+  { id: "resultados",  label: "Resultados" },
+  { id: "diagnostico", label: "Diagnóstico y mejora" },
+];
+
+function App() {
+  const [tab, setTab] = useState("inicio");
+  const [params, setParams] = useState({
+    n: 300, maxPasos: 18, semilla: 42,
+  });
+  const [sim, setSim] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const runSim = () => {
+    setRunning(true);
+    setTimeout(() => {
+      const df = M2.simularMultiples(params.n, M2.matrizProb, {
+        maxPasos: params.maxPasos,
+        exploracion: 0.08,
+        semilla: params.semilla,
+      });
+      setSim(df);
+      setRunning(false);
+    }, 80);
+  };
+
+  useEffect(() => {
+    const df = M2.simularMultiples(params.n, M2.matrizProb, {
+      maxPasos: params.maxPasos,
+      exploracion: 0.08,
+      semilla: params.semilla,
+    });
+    setSim(df);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [tab]);
+
+  return (
+    <div className="shell">
+      {/* ─── Topbar ─── */}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <div className="brand-mark">C</div>
+            <div className="brand-text">
+              <span className="brand-name">Colombia Comparte</span>
+              <span className="brand-sub">Simulador · Markov</span>
+            </div>
+          </div>
+          <nav className="nav-tabs" data-screen-label="navegación">
+            {TABS.map(t => (
+              <button key={t.id}
+                      className={`nav-tab${tab === t.id ? " active" : ""}`}
+                      onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            {sim && (
+              <span className="status-pill">
+                <span className="status-dot" />
+                {sim.length} usuarios simulados
+              </span>
+            )}
+            <a className="btn btn-soft btn-sm"
+               href={window.CC_PREV_URL || "#"}
+               target="_blank" rel="noopener noreferrer"
+               style={window.CC_PREV_URL ? {} : { opacity: 0.4, pointerEvents: "none" }}>
+              Versión anterior
+            </a>
+            <button className="btn btn-soft btn-sm"
+                    onClick={() => { setSim(null); setTab("inicio"); }}>
+              Nueva simulación
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ─── Main ─── */}
+      <main style={{ flex: 1 }}>
+        {tab === "inicio"      && <TabInicio sim={sim} runSim={runSim}
+                                              params={params} setParams={setParams}
+                                              running={running} goto={setTab} />}
+        {tab === "modelo"      && <TabModelo />}
+        {tab === "recorridos"  && <TabRecorridos />}
+        {tab === "matrices"    && <TabMatrices />}
+        {tab === "simulacion"  && <TabSimulacion sim={sim} runSim={runSim}
+                                                  params={params} setParams={setParams}
+                                                  running={running} />}
+        {tab === "resultados"  && <TabResultados sim={sim} params={params} />}
+        {tab === "diagnostico" && <TabDiagnostico sim={sim} params={params} />}
+      </main>
+
+      {/* ─── Footer ─── */}
+      <footer className="footer">
+        <div>
+          <b style={{ color: "var(--ink)" }}>Colombia Comparte</b> · Simulador de Cadenas de Markov
+        </div>
+        <div className="row" style={{ gap: 24 }}>
+          <span>{window.CC_DATA.ESTADOS.length} estados</span>
+          <span>{window.CC_DATA.RECORRIDOS_BASE.length} recorridos base</span>
+          <span>Modelo de navegación web</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
