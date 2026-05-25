@@ -307,15 +307,26 @@ input, select, textarea { font-family: inherit; color: inherit; }
 /* ─── Path pill ─── */
 .path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .path-step {
-  font-family: var(--mono); font-size: 11px; letter-spacing: -0.005em;
+  font-size: 11px; letter-spacing: -0.005em;
   background: var(--surface-2); color: var(--ink-2);
-  padding: 1.5px 6px; border-radius: 4px;
+  padding: 2px 7px; border-radius: 4px;
+  display: inline-flex; align-items: baseline; gap: 4px; max-width: 200px;
 }
 .path-step.start { background: var(--info-tint); color: var(--info); }
 .path-step.end-success  { background: var(--green-tint); color: var(--success); }
 .path-step.end-negative { background: var(--warning-tint); color: var(--warning); }
 .path-step.end-error    { background: var(--danger-tint); color: var(--danger); }
-.path-arrow { color: var(--muted-2); font-size: 10px; user-select: none; }
+.path-step { cursor: pointer; }
+.path-code { font-family: var(--mono); font-size: 10.5px; flex-shrink: 0; }
+.path-sep  { display: none; color: var(--muted-2); font-size: 9px; flex-shrink: 0; }
+.path-name { display: none; font-family: var(--sans); font-size: 10.5px; min-width: 0; white-space: nowrap; }
+.path-step:hover .path-sep,
+.path-step:hover .path-name,
+.path-step.expanded .path-sep,
+.path-step.expanded .path-name { display: inline; }
+.path-step:hover .path-name,
+.path-step.expanded .path-name { opacity: 0.75; }
+.path-arrow { color: var(--muted-2); font-size: 10px; user-select: none; flex-shrink: 0; }
 
 /* ─── Critical / Reco ─── */
 .alert {
@@ -498,4 +509,126 @@ input, select, textarea { font-family: inherit; color: inherit; }
   font-family: var(--mono); font-size: 11px;
   background: var(--surface-2); color: var(--muted);
   border-radius: 4px; padding: 1.5px 6px;
+}
+
+/* ─── Hamburger button (oculto en desktop) ─── */
+.menu-toggle {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink);
+  font-size: 17px; cursor: pointer; font-family: inherit;
+  transition: background .12s;
+}
+.menu-toggle:hover { background: var(--surface-2); }
+
+/* ─── Drawer móvil ─── */
+.mobile-nav {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+  animation: slideDown .18s ease-out;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+.mobile-nav-item {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 15px 20px;
+  border: none; border-bottom: 1px solid var(--line);
+  background: transparent; font-family: inherit;
+  font-size: 15px; color: var(--muted); cursor: pointer;
+  text-align: left; transition: background .1s;
+}
+.mobile-nav-item:last-of-type { border-bottom: none; }
+.mobile-nav-item:hover  { background: var(--surface); color: var(--ink); }
+.mobile-nav-item.active {
+  color: var(--ink); font-weight: 500;
+  background: var(--green-soft);
+  border-left: 3px solid var(--green);
+  padding-left: 17px;
+}
+.mobile-nav-check { color: var(--green); font-size: 13px; }
+.mobile-nav-footer {
+  padding: 16px 20px;
+  display: flex; flex-direction: column;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface);
+}
+
+/* ─── Responsive · móvil ─── */
+@media (max-width: 768px) {
+  /* Topbar compacto: brand + hamburger */
+  .topbar-inner { padding: 12px 16px; gap: 12px; flex-wrap: nowrap; }
+  .nav-tabs     { display: none; }
+  .topbar-actions { display: none; }
+  .menu-toggle  { display: flex; }
+  .brand { flex: 1; }
+  .brand-sub { display: none; }
+
+  /* Contenedor */
+  .container { padding: 0 16px; }
+
+  /* Page header */
+  .page-head { padding: 20px 0 14px; }
+  .page-head .container { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .page-title { font-size: 20px; }
+  .page-sub   { font-size: 13px; max-width: 100%; }
+
+  /* Sections */
+  .section { padding: 20px 0; }
+  .section-head { margin-bottom: 14px; }
+
+  /* Grids — todo en columna única */
+  .grid-2, .grid-3, .grid-4, .grid-6 { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  /* Run console */
+  .run-console { grid-template-columns: 1fr; }
+  .run-console .run-cta { grid-column: 1; }
+
+  /* Cards */
+  .card { padding: 14px 16px; }
+
+  /* Stat */
+  .stat-value { font-size: 26px; }
+
+  /* Tabla */
+  .tbl tbody td, .tbl thead th { padding: 8px 10px; font-size: 12px; }
+
+  /* Recomendación */
+  .reco-item { grid-template-columns: 1fr; gap: 3px; }
+  .reco-item-k { font-size: 11px; }
+
+  /* Diagnóstico grid */
+  .critical-frame { padding: 16px; }
+  .critical-frame .name { font-size: 16px; }
+
+  /* Donut: apila leyenda debajo */
+  .legend { flex-direction: column; }
+
+  /* Heatmap */
+  .heatmap-wrap { max-height: 360px; }
+
+  /* Footer */
+  .footer { flex-direction: column; align-items: flex-start; padding: 18px 16px; gap: 6px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 12px; }
+  .topbar-inner { padding: 10px 12px; }
+  .brand-name { font-size: 13px; }
+  .page-title { font-size: 18px; }
+  .btn-lg { font-size: 13px; padding: 10px 14px; }
+  .kpi-grid { gap: 6px; }
+  .stat-value { font-size: 22px; }
+  .stat-label { font-size: 10px; }
+  .section { padding: 16px 0; }
+  .empty { padding: 36px 14px; }
+  .alert { padding: 12px 14px; font-size: 12.5px; }
+  .mobile-nav-item { font-size: 14px; padding: 14px 16px; }
+  .mobile-nav-footer { padding: 14px 16px; }
 }

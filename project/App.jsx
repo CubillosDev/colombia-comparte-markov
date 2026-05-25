@@ -15,11 +15,14 @@ const TABS = [
 
 function App() {
   const [tab, setTab] = useState("inicio");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [params, setParams] = useState({
     n: 300, maxPasos: 18, semilla: 42,
   });
   const [sim, setSim] = useState(null);
   const [running, setRunning] = useState(false);
+
+  const goTab = (id) => { setTab(id); setMenuOpen(false); };
 
   const runSim = () => {
     setRunning(true);
@@ -63,7 +66,7 @@ function App() {
             {TABS.map(t => (
               <button key={t.id}
                       className={`nav-tab${tab === t.id ? " active" : ""}`}
-                      onClick={() => setTab(t.id)}>
+                      onClick={() => goTab(t.id)}>
                 {t.label}
               </button>
             ))}
@@ -75,18 +78,55 @@ function App() {
                 {sim.length} usuarios simulados
               </span>
             )}
-            <a className="btn btn-soft btn-sm"
+            <a className="btn btn-soft btn-sm btn-prev"
                href={window.CC_PREV_URL || "#"}
                target="_blank" rel="noopener noreferrer"
                style={window.CC_PREV_URL ? {} : { opacity: 0.4, pointerEvents: "none" }}>
               Versión anterior
             </a>
             <button className="btn btn-soft btn-sm"
-                    onClick={() => { setSim(null); setTab("inicio"); }}>
+                    onClick={() => { setSim(null); goTab("inicio"); }}>
               Nueva simulación
             </button>
           </div>
+          {/* Hamburger — solo móvil */}
+          <button className="menu-toggle" onClick={() => setMenuOpen(o => !o)}
+                  aria-label="Menú">
+            {menuOpen ? "✕" : "☰"}
+          </button>
         </div>
+
+        {/* Drawer móvil */}
+        {menuOpen && (
+          <nav className="mobile-nav">
+            {TABS.map(t => (
+              <button key={t.id}
+                      className={`mobile-nav-item${tab === t.id ? " active" : ""}`}
+                      onClick={() => goTab(t.id)}>
+                {t.label}
+                {tab === t.id && <span className="mobile-nav-check">✓</span>}
+              </button>
+            ))}
+            <div className="mobile-nav-footer">
+              {sim && (
+                <span className="status-pill" style={{ marginBottom: 10 }}>
+                  <span className="status-dot" />
+                  {sim.length} usuarios simulados
+                </span>
+              )}
+              <button className="btn btn-green" style={{ width: "100%" }}
+                      onClick={() => { setSim(null); goTab("inicio"); }}>
+                Nueva simulación
+              </button>
+              {window.CC_PREV_URL && (
+                <a className="btn btn-soft" style={{ width: "100%", marginTop: 8, textAlign: "center" }}
+                   href={window.CC_PREV_URL} target="_blank" rel="noopener noreferrer">
+                  Versión anterior
+                </a>
+              )}
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* ─── Main ─── */}

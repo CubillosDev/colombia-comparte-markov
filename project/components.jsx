@@ -29,9 +29,26 @@ function Stat({ label, value, meta, tone }) {
   );
 }
 
-function Path({ codes, compact }) {
+function PathStep({ code, cls }) {
+  const [open, setOpen] = useState(false);
+  const nombre = window.CC_DATA.NOMBRES[code] || code;
+  return (
+    <span
+      className={cls + (open ? " expanded" : "")}
+      onClick={() => setOpen(o => !o)}
+      title={nombre}
+    >
+      <span className="path-code">{code}</span>
+      <span className="path-sep">·</span>
+      <span className="path-name">{nombre}</span>
+    </span>
+  );
+}
+
+function Path({ codes }) {
+  const { TIPOS } = window.CC_DATA;
   const last = codes[codes.length - 1];
-  const tipoLast = window.CC_DATA.TIPOS[last];
+  const tipoLast = TIPOS[last];
   const endCls =
     tipoLast === "Final exitoso"  ? "end-success" :
     tipoLast === "Final negativo" ? "end-negative" :
@@ -40,13 +57,13 @@ function Path({ codes, compact }) {
     <span className="path">
       {codes.map((c, i) => {
         const isStart = i === 0;
-        const isEnd = i === codes.length - 1;
+        const isEnd   = i === codes.length - 1;
         let cls = "path-step";
         if (isStart) cls += " start";
         if (isEnd && endCls) cls += " " + endCls;
         return (
           <React.Fragment key={i}>
-            <span className={cls}>{c}</span>
+            <PathStep code={c} cls={cls} />
             {i < codes.length - 1 && <span className="path-arrow">→</span>}
           </React.Fragment>
         );
