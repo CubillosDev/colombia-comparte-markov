@@ -77,7 +77,8 @@ function TabSimulacion({ sim, runSim, params, setParams, running }) {
               </div>
             }
           />
-          <div className="tbl-wrap">
+          {/* Desktop */}
+          <div className="tbl-wrap users-desktop">
             <div className="tbl-scroll" style={{ maxHeight: 600 }}>
               <table className="tbl">
                 <thead>
@@ -102,6 +103,29 @@ function TabSimulacion({ sim, runSim, params, setParams, running }) {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* Móvil — cards */}
+          <div className="users-mobile">
+            {sim.slice(0, 15).map(r => (
+              <div key={r.Usuario} className="user-card">
+                <div className="user-card-header">
+                  <span className="user-card-id">{r.Usuario}</span>
+                  <Badge tipo={r.TipoFinal}>{r.NombreFinal}</Badge>
+                </div>
+                <div className="user-card-path">
+                  <Path codes={r.RecorridoArr} />
+                </div>
+                <div className="user-card-footer">
+                  <span className="mono" style={{ color: "var(--green)", fontSize: 12 }}>
+                    {r.EstadoFinal}
+                  </span>
+                  <span className="mono" style={{ color: "var(--muted)", fontSize: 12 }}>
+                    {r.Pasos} pasos
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       ) : (

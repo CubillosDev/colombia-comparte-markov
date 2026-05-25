@@ -417,9 +417,7 @@ function TabMatrices() {
 
 // ─── TAB INICIO · combinado: descripción + config + acerca de ──
 function TabInicio({ sim, runSim, params, setParams, running, goto }) {
-  const [expandedParams, setExpandedParams] = useState(!sim);
-
-  useEffect(() => { setExpandedParams(!sim); }, [sim]);
+  const [expandedParams, setExpandedParams] = useState(true);
 
   const conteoTipos = ESTADOS.reduce((acc, e) => {
     acc[e.t] = (acc[e.t] || 0) + 1; return acc;

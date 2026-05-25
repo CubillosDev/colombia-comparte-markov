@@ -34,14 +34,13 @@ function App() {
       });
       setSim(df);
       setRunning(false);
+      setTab("resultados");
     }, 80);
   };
 
   useEffect(() => {
-    const df = M2.simularMultiples(params.n, M2.matrizProb, {
-      maxPasos: params.maxPasos,
-      exploracion: 0.08,
-      semilla: params.semilla,
+    const df = M2.simularMultiples(300, M2.matrizProb, {
+      maxPasos: 18, exploracion: 0.08, semilla: 42,
     });
     setSim(df);
   }, []);
