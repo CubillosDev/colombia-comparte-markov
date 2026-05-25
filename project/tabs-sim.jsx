@@ -309,6 +309,12 @@ function TabDiagnostico({ sim, params }) {
   const [running2, setRunning2] = useState(false);
   const critical = useMemo(() => sim ? M.identificarEstadoCritico(sim) : null, [sim]);
 
+  // Limpiar resultados anteriores cuando cambia la simulación
+  useEffect(() => {
+    setReco(null);
+    setMejorado(null);
+  }, [critical]);
+
   if (!sim) {
     return (
       <div className="container fade-in">
@@ -323,7 +329,11 @@ function TabDiagnostico({ sim, params }) {
 
   const generarReco = () => {
     if (!critical) return;
-    setReco(M.recomendacionParaEstado(critical.codigo));
+    const base = M.recomendacionParaEstado(critical.codigo);
+    setReco({
+      ...base,
+      contexto: `En esta simulación, ${critical.veces} de ${critical.totalAbandonos} usuarios que abandonaron (${critical.porcentaje}%) pasaron por ${critical.codigo} — ${critical.nombre} antes de salir del sitio. La probabilidad directa de abandono desde este estado es ${(probDirecta * 100).toFixed(1)}%.`,
+    });
   };
 
   const simularMejorado = () => {
@@ -335,7 +345,7 @@ function TabDiagnostico({ sim, params }) {
       });
       const df = M.simularMultiples(params.n, m2, {
         maxPasos: params.maxPasos,
-        exploracion: params.exploracion,
+        exploracion: 0.08,
         semilla: params.semilla,
       });
       setMejorado({ df, m2 });
@@ -392,13 +402,17 @@ function TabDiagnostico({ sim, params }) {
         </div>
 
         <div className="critical-frame">
-          <div className="label">⚠ Estado crítico detectado</div>
+          <div className="label">⚠ Estado crítico detectado en esta simulación</div>
           <div className="name">{critical.nombre}</div>
           <div className="code">{critical.codigo}</div>
           <div className="desc">{DESCR[critical.codigo]}</div>
           <div className="stat-line">
-            De todos los usuarios que abandonaron, el <b>{critical.porcentaje}%</b> lo hizo
-            después de pasar por este estado. Esto lo convierte en el punto prioritario para revisar y mejorar.
+            De los <b>{critical.totalUsuarios}</b> usuarios simulados, <b>{critical.totalAbandonos}</b> terminaron en abandono.
+            De esos, <b>{critical.veces}</b> ({critical.porcentaje}%) pasaron por <b>{critical.nombre}</b> justo antes de salir —
+            la mayor concentración de abandono en un solo punto del recorrido.
+            {probDirecta > 0 && (
+              <> Además, la probabilidad directa de ir a abandono desde este estado es <b>{(probDirecta * 100).toFixed(1)}%</b>.</>
+            )}
           </div>
         </div>
       </section>
@@ -407,19 +421,21 @@ function TabDiagnostico({ sim, params }) {
         <SectionHead
           kicker="Recomendación"
           title="Qué intervención proponer"
-          sub="Recomendación heurística basada en el tipo de estado crítico. Acompáñala con investigación cualitativa."
-          right={
-            !reco && <button className="btn btn-green" onClick={generarReco}>Generar recomendación</button>
-          }
+          sub="Basada en el estado crítico detectado en esta simulación. Acompáñala con investigación cualitativa."
+          right={!reco && (
+            <button className="btn btn-green" onClick={generarReco}>
+              Generar recomendación
+            </button>
+          )}
         />
         {reco ? (
           <div className="reco-frame">
-            <div className="label">💡 Propuesta de intervención</div>
+            <div className="label">💡 Propuesta para {reco.estado} — {reco.nombre}</div>
             <h3>{reco.mejora}</h3>
             <div className="reco-list">
               <div className="reco-item">
-                <div className="reco-item-k">Estado analizado</div>
-                <div className="reco-item-v"><b>{reco.estado}</b> — {reco.nombre}</div>
+                <div className="reco-item-k">Contexto de esta simulación</div>
+                <div className="reco-item-v">{reco.contexto}</div>
               </div>
               <div className="reco-item">
                 <div className="reco-item-k">Causa probable</div>
@@ -440,8 +456,8 @@ function TabDiagnostico({ sim, params }) {
             </div>
           </div>
         ) : (
-          <div className="alert alert-info muted" style={{ color: "var(--ink-2)" }}>
-            Presiona <b>Generar recomendación</b> para obtener una sugerencia basada en el estado crítico detectado.
+          <div className="alert alert-info" style={{ color: "var(--ink-2)" }}>
+            Presiona <b>Generar recomendación</b> para obtener una propuesta basada en los resultados de esta simulación.
           </div>
         )}
       </section>
